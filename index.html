@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StudyGate — بوابة المذاكرة</title>
+
+  <!-- Google Fonts: Cairo (Arabic) & Inter (English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#070B14',
+              900: '#0D1324',
+              850: '#121A30',
+              800: '#18223D',
+              700: '#233154',
+            }
+          },
+          fontFamily: {
+            ar: ['Cairo', 'sans-serif'],
+            en: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Typography switching based on text direction */
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Inter', sans-serif; }
+
+    /* Custom subtle scrollbar inside the app container */
+    .app-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+    .app-scroll::-webkit-scrollbar-track { background: transparent; }
+    .app-scroll::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.25); border-radius: 999px; }
+    .app-scroll::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.45); }
+
+    /* Smooth animations */
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4); }
+      50% { box-shadow: 0 0 0 14px rgba(244, 63, 94, 0); }
+    }
+
+    .animate-slide-down { animation: slideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+    .animate-pop-in { animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+    .animate-pulse-glow { animation: pulseGlow 2s infinite; }
+
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #233154;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #6366F1;
+      border: 3px solid #E0E7FF;
+      margin-top: -7px;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.5);
+    }
+
+    /* Tabular numbers for crisp timers */
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+
+<body class="bg-navy-950 text-slate-100 min-h-[100dvh] flex items-center justify-center sm:p-4 selection:bg-indigo-500/30">
+
+  <!-- Ambient desktop background glow -->
+  <div class="fixed inset-0 pointer-events-none hidden sm:block overflow-hidden">
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Mobile App Shell Container (Full-screen on mobile, phone frame on desktop) -->
+  <div id="app-shell" class="relative w-full max-w-[430px] h-[100dvh] sm:h-[850px] sm:max-h-[94dvh] bg-navy-900 sm:rounded-[2.5rem] sm:border-[6px] sm:border-slate-800/90 sm:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden">
+
+    <!-- Top Status & Header Bar -->
+    <header class="shrink-0 z-20 bg-navy-900/95 backdrop-blur-md border-b border-slate-800/80 px-4 pt-3 pb-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- App Brand Shield Logo -->
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-400 p-[1.5px] shrink-0 shadow-lg shadow-indigo-500/20">
+          <div class="w-full h-full bg-navy-900 rounded-[10.5px] flex items-center justify-center">
+            <svg class="w-5 h-5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4" class="text-emerald-400"/>
+            </svg>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <h1 id="header-title" class="text-base font-extrabold tracking-tight text-white leading-tight truncate">بوابة المذاكرة</h1>
+          <p id="header-subtitle" class="text-[11px] font-medium text-indigo-300/80 leading-tight truncate">StudyGate • STEM Focus</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Active Status Dot Indicator -->
+        <div id="header-mode-badge" class="hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold"></div>
+
+        <!-- Bilingual Toggle Button -->
+        <button id="lang-toggle-btn" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 active:scale-95 border border-slate-700/80 text-xs font-bold text-indigo-300 transition flex items-center gap-1.5" aria-label="Toggle Language">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          <span id="lang-toggle-label">EN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating 75% Warning Banner (45-Minute Smart Alert) -->
+    <div id="smart-alert-banner" class="hidden absolute top-16 left-3 right-3 z-40 animate-slide-down">
+      <div class="bg-amber-950/95 backdrop-blur-xl border border-amber-500/50 rounded-2xl p-3.5 shadow-2xl shadow-black/60 flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0 text-amber-400">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="alert-banner-title" class="text-xs font-extrabold text-amber-300">تنبيه ذكي: متبقي 15 دقيقة!</h3>
+            <button onclick="dismissAlertBanner()" class="text-amber-300/70 hover:text-white p-0.5 rounded-lg" aria-label="Close">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <p id="alert-banner-body" class="text-[11px] text-amber-100/90 mt-0.5 leading-relaxed"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Scrollable Tab View -->
+    <main id="main-content" class="flex-1 overflow-y-auto app-scroll px-4 py-4 space-y-4 pb-24">
+      <!-- Populated dynamically by JS -->
+    </main>
+
+    <!-- Bottom Navigation Bar (5 Tabs) -->
+    <nav class="shrink-0 z-20 bg-navy-900/95 backdrop-blur-lg border-t border-slate-800/80 px-1.5 py-2 grid grid-cols-5 gap-1">
+      <!-- Rendered dynamically by renderNav() -->
+    </nav>
+
+    <!-- ==================== OVERLAYS & MODALS (Contained inside Phone Frame) ==================== -->
+
+    <!-- 1. Simulated Social Media App Modal -->
+    <div id="sim-app-modal" class="hidden absolute inset-0 z-30 bg-navy-950 flex flex-col animate-fade-in">
+      <!-- Top Simulated App Bar -->
+      <div id="sim-app-header" class="shrink-0 px-4 py-3 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div id="sim-app-icon" class="w-8 h-8 rounded-xl flex items-center justify-center text-white font-bold text-sm"></div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span id="sim-app-name" class="text-sm font-bold text-white"></span>
+              <span id="sim-live-pill" class="px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-[10px] font-bold flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
+                <span id="sim-live-text">LIVE</span>
+              </span>
+            </div>
+            <p id="sim-speed-note" class="text-[10px] text-slate-400"></p>
+          </div>
+        </div>
+        <button onclick="closeSimulatedApp()" id="sim-exit-btn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition"></button>
+      </div>
+
+      <!-- Live Screen-Time Progress Strip -->
+      <div class="shrink-0 bg-navy-900/90 px-4 py-2.5 border-b border-slate-800/80">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span id="sim-usage-label" class="text-slate-300 font-semibold"></span>
+          <span id="sim-usage-counter" class="font-extrabold tabular-nums text-indigo-300"></span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+          <div id="sim-progress-bar" class="h-full rounded-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Mock Social Feed Content -->
+      <div id="sim-feed-body" class="flex-1 overflow-y-auto app-scroll p-4 flex flex-col items-center justify-center relative">
+        <!-- Mock vertical reel/post card -->
+        <div id="sim-mock-card" class="w-full max-w-[340px] rounded-3xl overflow-hidden border border-white/10 shadow-2xl relative bg-gradient-to-b from-indigo-900/60 via-slate-900 to-slate-950 p-5 flex flex-col justify-between min-h-[320px]">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-xs font-bold">@</div>
+              <div>
+                <p class="text-xs font-bold text-white">@trending_reels</p>
+                <p id="sim-feed-tag" class="text-[10px] text-slate-300/80">#fyp #scrolling #endless</p>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-semibold text-white/80">0:42</span>
+          </div>
+
+          <div class="my-6 text-center space-y-2">
+            <div class="w-16 h-16 mx-auto rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
+              <svg class="w-7 h-7 text-white/90" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </div>
+            <p id="sim-feed-caption" class="text-sm font-bold text-white/90"></p>
+            <p id="sim-feed-subcaption" class="text-xs text-slate-400"></p>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-white/10 text-xs text-slate-300">
+            <span>❤️ 48.2K</span>
+            <span>💬 1,204</span>
+            <span>↗️ 9.8K</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Demo Simulation Controls Footer -->
+      <div class="shrink-0 bg-navy-900 border-t border-slate-800 p-4 space-y-2.5">
+        <p id="sim-controls-hint" class="text-[11px] text-center text-slate-400 font-medium"></p>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="toggleSimPause()" id="sim-pause-btn" class="py-2.5 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700 text-xs font-bold text-slate-200 transition active:scale-95"></button>
+          <button onclick="addSimulatedMinutes(5)" class="py-2.5 px-3 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-xs font-extrabold text-indigo-300 transition active:scale-95">+5 min</button>
+          <button onclick="addSimulatedMinutes(15)" class="py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-extrabold text-amber-300 transition active:scale-95">+15 min</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Full-Screen Smart Lock Overlay (شاشة الحظر الذكية) -->
+    <div id="lock-overlay" class="hidden absolute inset-0 z-50 bg-navy-950/95 backdrop-blur-2xl flex flex-col justify-between p-6 text-center animate-fade-in overflow-y-auto">
+      <div class="pt-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span id="lock-badge-text">StudyGate Shield Active</span>
+        </div>
+      </div>
+
+      <div class="my-auto py-4 space-y-5 animate-pop-in">
+        <!-- Pulsing Lock Icon -->
+        <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-rose-500/25 to-indigo-600/25 border border-rose-500/40 flex items-center justify-center animate-pulse-glow">
+          <svg class="w-12 h-12 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <rect x="9" y="11" width="6" height="5" rx="1"/>
+            <path d="M10 11V9a2 2 0 1 1 4 0v2"/>
+          </svg>
+        </div>
+
+        <div class="space-y-2">
+          <h2 id="lock-title" class="text-2xl font-extrabold text-white"></h2>
+          <p id="lock-reason" class="text-sm text-slate-300 leading-relaxed max-w-[300px] mx-auto"></p>
+        </div>
+
+        <!-- Locked App & Study Subject Info Card -->
+        <div class="bg-navy-850/90 border border-slate-700/80 rounded-2xl p-4 text-start space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span id="lock-app-label" class="text-slate-400"></span>
+            <span id="lock-app-name" class="font-bold text-rose-300"></span>
+          </div>
+          <div class="h-px bg-slate-800"></div>
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span id="lock-subject-label" class="text-slate-400 shrink-0"></span>
+            <span id="lock-subject-name" class="font-bold text-emerald-400 truncate"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lock Action Buttons -->
+      <div class="space-y-3 pb-2">
+        <button onclick="closeLockOverlay()" id="lock-back-study-btn" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-navy-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition active:scale-[0.98]"></button>
+
+        <!-- Study-to-Unlock Button (Or Strict Mode Disabled State) -->
+        <div id="lock-unlock-container"></div>
+      </div>
+    </div>
+
+    <!-- 3. Study-to-Unlock 3-Question STEM Quiz Modal -->
+    <div id="quiz-modal" class="hidden absolute inset-0 z-50 bg-navy-900 flex flex-col animate-fade-in">
+      <!-- Quiz Header -->
+      <div class="shrink-0 px-4 py-3.5 bg-navy-900 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="quiz-header-title" class="text-sm font-extrabold text-white"></h3>
+          <p id="quiz-header-sub" class="text-[11px] text-indigo-300"></p>
+        </div>
+        <button onclick="closeQuizModal()" class="p-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-300" aria-label="Close Quiz">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Quiz Progress Dots -->
+      <div class="shrink-0 px-4 pt-4 pb-2">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span id="quiz-progress-label" class="font-bold text-slate-300"></span>
+          <span id="quiz-subject-pill" class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-[11px] font-bold"></span>
+        </div>
+        <div class="grid grid-cols-3 gap-2" id="quiz-progress-bars">
+          <div class="h-1.5 rounded-full bg-slate-800"></div>
+          <div class="h-1.5 rounded-full bg-slate-800"></div>
+          <div class="h-1.5 rounded-full bg-slate-800"></div>
+        </div>
+      </div>
+
+      <!-- Quiz Body -->
+      <div id="quiz-body" class="flex-1 overflow-y-auto app-scroll px-4 py-4 flex flex-col justify-center">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- 4. Add Flashcard Modal -->
+    <div id="add-card-modal" class="hidden absolute inset-0 z-50 bg-navy-950/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 animate-fade-in">
+      <div class="w-full bg-navy-900 border border-slate-700/80 rounded-3xl p-5 shadow-2xl max-h-[88%] overflow-y-auto app-scroll animate-pop-in">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="add-card-title" class="text-base font-extrabold text-white"></h3>
+          <button onclick="closeAddCardModal()" class="p-1.5 rounded-xl bg-navy-800 text-slate-400 hover:text-white">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="add-card-form" onsubmit="handleAddCardSubmit(event)" class="space-y-3">
+          <div>
+            <label id="lbl-card-subject" class="block text-xs font-bold text-slate-300 mb-1"></label>
+            <select id="inp-card-subject" class="w-full rounded-xl bg-navy-800 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="Physics">Physics / فيزياء</option>
+              <option value="Math">Math & Calculus / رياضيات</option>
+              <option value="Chemistry">Chemistry / كيمياء</option>
+              <option value="SAT/ACT">SAT / ACT English</option>
+            </select>
+          </div>
+          <div>
+            <label id="lbl-card-question" class="block text-xs font-bold text-slate-300 mb-1"></label>
+            <textarea id="inp-card-question" rows="2" required class="w-full rounded-xl bg-navy-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            <label id="lbl-card-options" class="block text-xs font-bold text-slate-300"></label>
+            <input id="inp-opt-0" type="text" required class="w-full rounded-xl bg-navy-800 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+            <input id="inp-opt-1" type="text" required class="w-full rounded-xl bg-navy-800 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+            <input id="inp-opt-2" type="text" required class="w-full rounded-xl bg-navy-800 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+            <input id="inp-opt-3" type="text" required class="w-full rounded-xl bg-navy-800 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label id="lbl-card-correct" class="block text-xs font-bold text-slate-300 mb-1"></label>
+            <select id="inp-card-correct" class="w-full rounded-xl bg-navy-800 border border-slate-700 px-3 py-2 text-sm text-emerald-300 font-bold focus:outline-none focus:border-emerald-500">
+              <option value="0">1 (A)</option>
+              <option value="1">2 (B)</option>
+              <option value="2">3 (C)</option>
+              <option value="3">4 (D)</option>
+            </select>
+          </div>
+          <button type="submit" id="btn-save-card" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/25 transition active:scale-[0.98] mt-2"></button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 5. Add Study Schedule Block Modal -->
+    <div id="add-schedule-modal" class="hidden absolute inset-0 z-50 bg-navy-950/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 animate-fade-in">
+      <div class="w-full bg-navy-900 border border-slate-700/80 rounded-3xl p-5 shadow-2xl animate-pop-in">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="add-sched-title" class="text-base font-extrabold text-white"></h3>
+          <button onclick="closeAddScheduleModal()" class="p-1.5 rounded-xl bg-navy-800 text-slate-400 hover:text-white">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form onsubmit="handleAddScheduleSubmit(event)" class="space-y-3.5">
+          <div>
+            <label id="lbl-sched-subject" class="block text-xs font-bold text-slate-300 mb-1"></label>
+            <input id="inp-sched-subject" type="text" required class="w-full rounded-xl bg-navy-800 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="lbl-sched-start" class="block text-xs font-bold text-slate-300 mb-1"></label>
+              <input id="inp-sched-start" type="time" value="16:00" required class="w-full rounded-xl bg-navy-800 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label id="lbl-sched-end" class="block text-xs font-bold text-slate-300 mb-1"></label>
+              <input id="inp-sched-end" type="time" value="18:00" required class="w-full rounded-xl bg-navy-800 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <button type="submit" id="btn-save-sched" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/25 transition active:scale-[0.98]"></button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 6. Custom Confirmation Modal (For Strict Mode & Reset — Zero native confirm()) -->
+    <div id="confirm-modal" class="hidden absolute inset-0 z-50 bg-navy-950/85 backdrop-blur-md flex items-center justify-center p-5 animate-fade-in">
+      <div class="w-full max-w-[340px] bg-navy-900 border border-slate-700 rounded-3xl p-5 shadow-2xl space-y-4 animate-pop-in">
+        <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-extrabold text-white"></h3>
+          <p id="confirm-desc" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="closeConfirmModal()" id="confirm-cancel-btn" class="py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-bold text-slate-300 transition"></button>
+          <button id="confirm-ok-btn" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white shadow-lg shadow-rose-600/25 transition"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Subtle Toast Message -->
+    <div id="toast-box" class="hidden absolute bottom-20 left-4 right-4 z-50 pointer-events-none flex justify-center">
+      <div id="toast-content" class="px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-indigo-500/40 text-xs font-bold text-white shadow-2xl backdrop-blur-lg animate-pop-in"></div>
+    </div>
+
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'studygate_stem_prototype_v1';
+
+    /* =========================================================================
+       1. BILINGUAL DICTIONARY (ARABIC DEFAULT & ENGLISH)
+       ========================================================================= */
+    const I18N = {
+      ar: {
+        appName: 'بوابة المذاكرة',
+        appSubtitle: 'StudyGate • نظام تركيز STEM',
+        langBtn: 'EN',
+        nav: {
+          home: 'الرئيسية',
+          flashcards: 'البطاقات',
+          schedule: 'الجدول',
+          impact: 'الإحصائيات',
+          settings: 'الإعدادات'
+        },
+        status: {
+          normal: 'التتبع الذكي نشط',
+          scheduleActive: 'وقت المذاكرة نشط (حظر فوري)',
+          strictActive: 'وضع الامتحانات الصارم مُفعّل',
+          limitReached: 'وصلت للحد اليومي!'
+        },
+        home: {
+          usedToday: 'استخدام اليوم',
+          ofLimit: 'من أصل',
+          minUnit: 'دقيقة',
+          minShort: 'د',
+          remaining: 'متبقي',
+          bonusTag: 'إضافي من المذاكرة',
+          limitDone: 'انتهى الوقت اليومي',
+          monitoredTitle: 'التطبيقات المُراقبة',
+          demoHint: 'اضغط "تجربة الفتح" لمحاكاة الاستخدام المباشر (1 ثانية = 1 دقيقة)',
+          simulateBtn: 'تجربة الفتح',
+          unmonitored: 'غير مراقب',
+          nextStudyLabel: 'المهمة القادمة في جدولك:',
+          noStudyScheduled: 'لا توجد جلسة مذاكرة مفعّلة اليوم'
+        },
+        alert75: {
+          title: 'تنبيه الـ 75%: متبقي القليل!',
+          bodyPrefix: 'فاضلك فقط',
+          bodyMid: 'دقيقة قبل الحظر. استعد لجلسة:'
+        },
+        sim: {
+          live: 'محاكاة',
+          speedNote: 'وضع العرض: كل 1 ثانية = 1 دقيقة استخدام',
+          exit: 'إغلاق التطبيق',
+          usageLabel: 'إجمالي السوشيال ميديا اليوم',
+          feedCaption: 'محتوى قصير لا ينتهي (Reels / Feed)...',
+          feedSub: 'StudyGate يحسب وقتك في الخلفية الآن',
+          controlsHint: 'أدوات المحاكاة السريعة للعرض التقديمي:',
+          pause: 'إيقاف مؤقت',
+          resume: 'استئناف'
+        },
+        lock: {
+          badge: 'درع StudyGate نشط',
+          titleLimit: 'انتهى وقت السوشيال ميديا!',
+          titleSchedule: 'الآن وقت المذاكرة المجدول!',
+          reasonLimit: 'لقد استهلكت حدك اليومي بالكامل. حان وقت التركيز على دراستك وتحقيق أهدافك.',
+          reasonSchedule: 'جدول المذاكرة المدمج يحظر تطبيقات التشتيت تلقائياً لحماية تركيزك.',
+          appLabel: 'التطبيق المحظور:',
+          subjectLabel: 'المادة الحالية / القادمة:',
+          backToStudy: 'العودة للمذاكرة الآن',
+          unlockBtn: 'Study-to-Unlock: حل 3 أسئلة لفتح +10 دقائق',
+          strictLockedTitle: 'وضع الامتحانات الصارم مُفعّل',
+          strictLockedDesc: 'خيار الوقت الإضافي مقفول تماماً. سيظل التطبيق محظوراً حتى الساعة 12:00 منتصف الليل.'
+        },
+        quiz: {
+          title: 'تحدي Study-to-Unlock',
+          sub: 'أجب على 3 أسئلة STEM بشكل صحيح لكسب +10 دقائق',
+          progress: 'الإجابات الصحيحة:',
+          correctMsg: 'إجابة ممتازة! جاري الانتقال...',
+          wrongMsg: 'إجابة خاطئة — الإجابة الصحيحة موضحة بالأخضر. سنعرض سؤالاً بديلاً!',
+          successTitle: 'أحسنت! تم فتح +10 دقائق إضافية',
+          successDesc: 'تمت إضافة 10 دقائق لحدك اليومي وتسجيل 3 أسئلة في سجل إنجازاتك.',
+          continueBtn: 'العودة للتطبيق'
+        },
+        flashcards: {
+          title: 'بنك أسئلة Study-to-Unlock',
+          subtitle: 'الأسئلة اللي بتظهرلك لما تطلب 10 دقائق إضافية',
+          addBtn: '+ سؤال جديد',
+          allFilter: 'الكل',
+          countLabel: 'سؤال محفوظ',
+          correctBadge: 'الإجابة الصحيحة',
+          emptyMsg: 'لا توجد أسئلة في هذا التصنيف حالياً.',
+          modalTitle: 'إضافة بطاقة STEM جديدة',
+          lblSubject: 'المادة / التصنيف',
+          lblQuestion: 'نص السؤال',
+          lblOptions: 'الاختيارات الأربعة (A - D)',
+          optPlaceholder: 'الاختيار رقم',
+          lblCorrect: 'رقم الإجابة الصحيحة',
+          saveBtn: 'حفظ البطاقة',
+          addedToast: 'تمت إضافة السؤال بنجاح!',
+          deletedToast: 'تم حذف البطاقة'
+        },
+        schedule: {
+          title: 'جدول المذاكرة المدمج',
+          subtitle: 'يحظر السوشيال ميديا تلقائياً خلال ساعات المذاكرة',
+          simTitle: 'محاكاة وقت المذاكرة الآن',
+          simDesc: 'فعّل هذا الزر لتجربة حظر التطبيقات فوراً حتى لو لم تصل لـ 60 دقيقة',
+          addBtn: '+ إضافة جلسة',
+          activeNow: 'نشط الآن',
+          scheduled: 'مجدول',
+          paused: 'متوقف',
+          modalTitle: 'إضافة جلسة مذاكرة جديدة',
+          lblSubject: 'اسم المادة أو المهمة',
+          subjectPlaceholder: 'مثلاً: حل مسائل فيزياء كهربية',
+          lblStart: 'وقت البداية',
+          lblEnd: 'وقت النهاية',
+          saveBtn: 'إضافة للجدول',
+          addedToast: 'تمت إضافة الجلسة للجدول!'
+        },
+        impact: {
+          title: 'لوحة الأثر والإحصائيات',
+          subtitle: 'مقارنة نتائج الإحصاء (قبل) بأدائك مع StudyGate (بعد)',
+          beforeLabel: 'متوسط إهدار الطلاب (قبل)',
+          afterLabel: 'متوسطك مع StudyGate',
+          hoursDay: 'ساعة/يوم',
+          minDay: 'دقيقة/يوم',
+          kpiSaved: 'ساعات وفّرتها هذا الأسبوع',
+          kpiReduction: 'نسبة تقليل التشتيت',
+          kpiSolved: 'أسئلة STEM محلولة',
+          kpiStreak: 'أيام الالتزام المتتالية',
+          hoursUnit: 'ساعة',
+          daysUnit: 'أيام',
+          chartTitle: 'الاستخدام اليومي هذا الأسبوع (بالدقائق)',
+          goalLine: 'الحد اليومي',
+          baselineNote: 'مقارنة بمتوسط الإحصاء الأصلي:',
+          days: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة']
+        },
+        settings: {
+          title: 'إعدادات الحماية والعرض',
+          subtitle: 'خصّص قواعد StudyGate لتناسب جدولك الدراسي',
+          limitTitle: 'الحد اليومي للسوشيال ميديا',
+          limitDesc: 'يُفعّل التنبيه الذكي عند 75% والحظر الكامل عند 100%',
+          strictTitle: 'وضع الامتحانات الصارم (Strict Mode)',
+          strictDesc: 'يعطّل زر Study-to-Unlock تماماً ويمنع فتح التطبيقات حتى منتصف الليل',
+          baselineTitle: 'متوسط الاستخدام قبل التطبيق (الإحصاء)',
+          baselineDesc: 'يُستخدم لحساب الساعات الموفّرة في لوحة الإحصائيات (الافتراضي: 5.2 ساعة)',
+          demoTitle: 'أدوات العرض التقديمي (Demo)',
+          resetTodayBtn: 'تصفير عداد اليوم (0 دقيقة)',
+          loadDemoBtn: 'ضبط العداد على 40 دقيقة (للتجربة السريعة)',
+          resetAllBtn: 'إعادة ضبط كل البيانات للافتراضي',
+          strictConfirmTitle: 'تفعيل وضع الامتحانات الصارم؟',
+          strictConfirmDesc: 'عند تفعيل هذا الوضع، لن تتمكن من استخدام ميزة Study-to-Unlock للحصول على وقت إضافي بعد انتهاء حدك اليومي حتى منتصف الليل.',
+          cancel: 'إلغاء',
+          confirmEnable: 'تفعيل الوضع الصارم',
+          resetToast: 'تم تصفير عداد اليوم إلى 0 دقيقة',
+          demo40Toast: 'تم ضبط الاستخدام على 40 دقيقة (جاهز لاختبار تنبيه الـ 45د)',
+          resetAllToast: 'تمت استعادة جميع البيانات الافتراضية'
+        }
+      },
+
+      en: {
+        appName: 'StudyGate',
+        appSubtitle: 'Smart STEM Focus Blocker',
+        langBtn: 'عربي',
+        nav: {
+          home: 'Home',
+          flashcards: 'Cards',
+          schedule: 'Schedule',
+          impact: 'Impact',
+          settings: 'Settings'
+        },
+        status: {
+          normal: 'Smart Tracking Active',
+          scheduleActive: 'Study Schedule Active (Blocking)',
+          strictActive: 'Strict Exam Mode Enabled',
+          limitReached: 'Daily Limit Reached!'
+        },
+        home: {
+          usedToday: 'Used Today',
+          ofLimit: 'of',
+          minUnit: 'min',
+          minShort: 'm',
+          remaining: 'left',
+          bonusTag: 'study bonus',
+          limitDone: 'Daily limit reached',
+          monitoredTitle: 'Monitored Apps',
+          demoHint: 'Tap "Simulate Open" to demo live tracking (1 real sec = 1 sim min)',
+          simulateBtn: 'Simulate Open',
+          unmonitored: 'Not monitored',
+          nextStudyLabel: 'Next scheduled study block:',
+          noStudyScheduled: 'No active study blocks scheduled'
+        },
+        alert75: {
+          title: '75% Smart Alert: Almost Out!',
+          bodyPrefix: 'Only',
+          bodyMid: 'minutes left before lock. Next up:'
+        },
+        sim: {
+          live: 'SIM',
+          speedNote: 'Demo speed: 1 real second = 1 simulated minute',
+          exit: 'Exit App',
+          usageLabel: 'Total Social Media Today',
+          feedCaption: 'Endless short-form video feed...',
+          feedSub: 'StudyGate is tracking screen time in background',
+          controlsHint: 'Quick simulation controls for live demo:',
+          pause: 'Pause',
+          resume: 'Resume'
+        },
+        lock: {
+          badge: 'StudyGate Shield Active',
+          titleLimit: 'Social Media Limit Reached!',
+          titleSchedule: 'Scheduled Study Time Active!',
+          reasonLimit: 'You have used 100% of your daily allowance. Time to refocus on your STEM coursework.',
+          reasonSchedule: 'Your Schedule Blocker automatically restricts social apps during study hours.',
+          appLabel: 'Blocked App:',
+          subjectLabel: 'Current / Next Task:',
+          backToStudy: 'Back to Study',
+          unlockBtn: 'Study-to-Unlock: Solve 3 STEM Qs (+10 min)',
+          strictLockedTitle: 'Strict Exam Mode Active',
+          strictLockedDesc: 'Study-to-Unlock is disabled. This app remains locked until midnight (12:00 AM).'
+        },
+        quiz: {
+          title: 'Study-to-Unlock Challenge',
+          sub: 'Answer 3 STEM questions correctly to earn +10 bonus minutes',
+          progress: 'Correct Answers:',
+          correctMsg: 'Correct! Moving on...',
+          wrongMsg: 'Not quite — correct answer shown in green. Loading a replacement question!',
+          successTitle: 'Awesome! +10 Bonus Minutes Unlocked',
+          successDesc: '10 minutes added to today\'s limit and 3 solved questions logged to your Impact Dashboard.',
+          continueBtn: 'Return to App'
+        },
+        flashcards: {
+          title: 'Study-to-Unlock Question Bank',
+          subtitle: 'STEM flashcards used to earn extra screen time',
+          addBtn: '+ New Card',
+          allFilter: 'All',
+          countLabel: 'cards saved',
+          correctBadge: 'Correct Answer',
+          emptyMsg: 'No flashcards in this subject yet.',
+          modalTitle: 'Add Custom STEM Flashcard',
+          lblSubject: 'Subject',
+          lblQuestion: 'Question',
+          lblOptions: 'Four Options (A - D)',
+          optPlaceholder: 'Option',
+          lblCorrect: 'Correct Answer',
+          saveBtn: 'Save Flashcard',
+          addedToast: 'Flashcard added successfully!',
+          deletedToast: 'Flashcard deleted'
+        },
+        schedule: {
+          title: 'Schedule Blocker',
+          subtitle: 'Automatically blocks social apps during study blocks',
+          simTitle: 'Simulate Active Study Time Now',
+          simDesc: 'Toggle ON to test instant schedule blocking even when usage is under 60 min',
+          addBtn: '+ Add Block',
+          activeNow: 'Active Now',
+          scheduled: 'Enabled',
+          paused: 'Paused',
+          modalTitle: 'Add Daily Study Block',
+          lblSubject: 'Subject or Task Name',
+          subjectPlaceholder: 'e.g., AP Physics Mechanics Review',
+          lblStart: 'Start Time',
+          lblEnd: 'End Time',
+          saveBtn: 'Add to Schedule',
+          addedToast: 'Study block added!'
+        },
+        impact: {
+          title: 'Impact Dashboard',
+          subtitle: 'Survey baseline (before) vs. your StudyGate week (after)',
+          beforeLabel: 'Survey Baseline (Before)',
+          afterLabel: 'StudyGate Average (After)',
+          hoursDay: 'hrs/day',
+          minDay: 'min/day',
+          kpiSaved: 'Hours Saved This Week',
+          kpiReduction: 'Screen-Time Reduction',
+          kpiSolved: 'STEM Questions Solved',
+          kpiStreak: 'Focus Streak',
+          hoursUnit: 'hrs',
+          daysUnit: 'days',
+          chartTitle: 'Daily Usage This Week (Minutes)',
+          goalLine: 'Daily Goal',
+          baselineNote: 'Pre-StudyGate survey baseline:',
+          days: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+        },
+        settings: {
+          title: 'Shield & Demo Settings',
+          subtitle: 'Customize StudyGate limits and strictness',
+          limitTitle: 'Daily Social Media Limit',
+          limitDesc: 'Triggers smart warning at 75% and full lock overlay at 100%',
+          strictTitle: 'Strict Exam Mode',
+          strictDesc: 'Disables Study-to-Unlock completely and keeps apps locked until midnight',
+          baselineTitle: 'Survey Baseline Daily Hours',
+          baselineDesc: 'Used to compute hours saved on Impact Dashboard (Default: 5.2 hrs)',
+          demoTitle: 'Live Presentation Controls',
+          resetTodayBtn: 'Reset Today\'s Usage to 0 min',
+          loadDemoBtn: 'Set Usage to 40 min (Quick Demo)',
+          resetAllBtn: 'Reset All Demo Data',
+          strictConfirmTitle: 'Enable Strict Exam Mode?',
+          strictConfirmDesc: 'While Strict Mode is active, Study-to-Unlock will be disabled and blocked apps will remain locked until midnight.',
+          cancel: 'Cancel',
+          confirmEnable: 'Enable Strict Mode',
+          resetToast: 'Today\'s usage reset to 0 min',
+          demo40Toast: 'Usage set to 40 min (ready to test 45m alert & lock)',
+          resetAllToast: 'All demo data restored to defaults'
+        }
+      }
+    };
+
+    /* =========================================================================
+       2. DEFAULT DATA (PRELOADED STEM FLASHCARDS, APPS, SCHEDULE, HISTORY)
+       ========================================================================= */
+    function getDefaultFlashcards() {
+      return [
+        {
+          id: 'fc-1',
+          subject: 'Physics',
+          q_ar: 'بحسب قانون نيوتن الثاني، إذا أثرت قوة محصلة مقدارها 24 نيوتن على جسم كتلته 6 كجم، فما مقدار تسارعه؟',
+          q_en: 'By Newton\'s Second Law (F = ma), a net force of 24 N acts on a 6 kg mass. What is its acceleration?',
+          options_ar: ['2 م/ث²', '4 م/ث²', '18 م/ث²', '144 م/ث²'],
+          options_en: ['2 m/s²', '4 m/s²', '18 m/s²', '144 m/s²'],
+          correctIndex: 1
+        },
+        {
+          id: 'fc-2',
+          subject: 'Physics',
+          q_ar: 'في دائرة كهربية، يمر تيار شدته 3 أمبير عبر مقاومة 8 أوم. ما فرق الجهد بين طرفي المقاومة (قانون أوم)؟',
+          q_en: 'A current of 3 A flows through an 8 Ω resistor. Using Ohm\'s Law (V = IR), what is the voltage across it?',
+          options_ar: ['2.67 فولت', '11 فولت', '24 فولت', '5 فولت'],
+          options_en: ['2.67 V', '11 V', '24 V', '5 V'],
+          correctIndex: 2
+        },
+        {
+          id: 'fc-3',
+          subject: 'Physics',
+          q_ar: 'سيارة تبدأ من السكون بتسارع ثابت 3 م/ث² لمدة 5 ثوانٍ. ما سرعتها النهائية؟',
+          q_en: 'A car starts from rest with a constant acceleration of 3 m/s² for 5 seconds. What is its final velocity?',
+          options_ar: ['8 م/ث', '15 م/ث', '37.5 م/ث', '75 م/ث'],
+          options_en: ['8 m/s', '15 m/s', '37.5 m/s', '75 m/s'],
+          correctIndex: 1
+        },
+        {
+          id: 'fc-4',
+          subject: 'Math',
+          q_ar: 'ما هي المشتقة الأولى للدالة f(x) = 4x³ − 2x + 7 بالنسبة للمتغير x؟',
+          q_en: 'What is the first derivative of f(x) = 4x³ − 2x + 7 with respect to x?',
+          options_ar: ['12x² − 2', '4x² − 2', '12x² + 7', 'x⁴ − x²'],
+          options_en: ['12x² − 2', '4x² − 2', '12x² + 7', 'x⁴ − x²'],
+          correctIndex: 0
+        },
+        {
+          id: 'fc-5',
+          subject: 'Math',
+          q_ar: 'ما قيمة التكامل المحدود للدالة 2x من x = 0 إلى x = 3؟',
+          q_en: 'What is the value of the definite integral of 2x from x = 0 to x = 3?',
+          options_ar: ['3', '6', '9', '18'],
+          options_en: ['3', '6', '9', '18'],
+          correctIndex: 2
+        },
+        {
+          id: 'fc-6',
+          subject: 'Math',
+          q_ar: 'ما قيمة المتطابقة المثلثية sin²(θ) + cos²(θ) لأي زاوية حقيقية θ؟',
+          q_en: 'For any real angle θ, what does the Pythagorean trigonometric identity sin²(θ) + cos²(θ) equal?',
+          options_ar: ['0', '1', 'tan(θ)', '2'],
+          options_en: ['0', '1', 'tan(θ)', '2'],
+          correctIndex: 1
+        },
+        {
+          id: 'fc-7',
+          subject: 'Chemistry',
+          q_ar: 'إذا أذبنا 2 مول من NaCl في محلول حجمه 0.5 لتر، فما تركيز المحلول بالمولارية (M)؟',
+          q_en: 'If 2 moles of NaCl are dissolved to make 0.5 L of solution, what is the molarity (M)?',
+          options_ar: ['0.25 M', '1.0 M', '2.5 M', '4.0 M'],
+          options_en: ['0.25 M', '1.0 M', '2.5 M', '4.0 M'],
+          correctIndex: 3
+        },
+        {
+          id: 'fc-8',
+          subject: 'Chemistry',
+          q_ar: 'ما قيمة الأس الهيدروجيني (pH) لمحلول تركيز أيونات الهيدروجين [H⁺] فيه تساوي 1 × 10⁻³ مولار؟',
+          q_en: 'What is the pH of an aqueous solution with a hydrogen ion concentration [H⁺] = 1 × 10⁻³ M?',
+          options_ar: ['pH = 3', 'pH = 7', 'pH = 11', 'pH = -3'],
+          options_en: ['pH = 3', 'pH = 7', 'pH = 11', 'pH = -3'],
+          correctIndex: 0
+        },
+        {
+          id: 'fc-9',
+          subject: 'SAT/ACT',
+          q_ar: 'SAT Vocab: ما المعنى الأقرب لكلمة "Ephemeral"؟',
+          q_en: 'SAT Vocab: Which word is closest in meaning to "Ephemeral"?',
+          options_ar: ['دائم (Permanent)', 'عابر / قصير الأمد (Short-lived)', 'غامض (Obscure)', 'ضخم (Colossal)'],
+          options_en: ['Permanent', 'Short-lived', 'Obscure', 'Colossal'],
+          correctIndex: 1
+        },
+        {
+          id: 'fc-10',
+          subject: 'SAT/ACT',
+          q_ar: 'SAT Vocab: ما المعنى الأقرب لكلمة "Ubiquitous"؟',
+          q_en: 'SAT Vocab: Which definition best matches the word "Ubiquitous"?',
+          options_ar: ['نادر الوجود (Rare)', 'موجود في كل مكان (Found everywhere)', 'متردد (Hesitant)', 'قديم جداً (Ancient)'],
+          options_en: ['Extremely rare', 'Present everywhere', 'Uncertain or hesitant', 'Outdated'],
+          correctIndex: 1
+        }
+      ];
+    }
+
+    function getDefaultState() {
+      return {
+        lang: 'ar',
+        activeTab: 'home',
+        dailyLimit: 60,
+        bonusMinutes: 0,
+        strictMode: false,
+        baselineHours: 5.2,
+        simulateStudyTime: false,
+        questionsSolved: 15,
+        streakDays: 6,
+        alert75Shown: false,
+        apps: [
+          { id: 'tiktok', name: 'TikTok', color: 'from-pink-500 to-cyan-400', badgeBg: 'bg-pink-500/20 text-pink-300', minutes: 18, monitored: true },
+          { id: 'instagram', name: 'Instagram', color: 'from-amber-500 via-pink-500 to-purple-600', badgeBg: 'bg-fuchsia-500/20 text-fuchsia-300', minutes: 14, monitored: true },
+          { id: 'youtube', name: 'YouTube Reels', color: 'from-red-600 to-rose-500', badgeBg: 'bg-red-500/20 text-red-300', minutes: 8, monitored: true },
+          { id: 'facebook', name: 'Facebook', color: 'from-blue-600 to-indigo-500', badgeBg: 'bg-blue-500/20 text-blue-300', minutes: 0, monitored: true },
+          { id: 'snapchat', name: 'Snapchat', color: 'from-yellow-400 to-amber-500', badgeBg: 'bg-yellow-500/20 text-yellow-300', minutes: 0, monitored: false }
+        ],
+        flashcards: getDefaultFlashcards(),
+        schedule: [
+          { id: 'sch-1', start: '17:00', end: '19:00', subject_ar: 'فيزياء — الميكانيكا', subject_en: 'Physics Mechanics', enabled: true },
+          { id: 'sch-2', start: '20:00', end: '21:30', subject_ar: 'تفاضل وتكامل (Calculus)', subject_en: 'Calculus Practice', enabled: true },
+          { id: 'sch-3', start: '22:00', end: '23:00', subject_ar: 'مراجعة كلمات SAT', subject_en: 'SAT Vocabulary Review', enabled: false }
+        ],
+        // Past 6 days minutes + today (index 6 dynamically reflects current total usage)
+        weeklyMinutes: [52, 46, 58, 41, 49, 44, 40]
+      };
+    }
+
+    let state = loadState();
+
+    // Transient runtime variables (not persisted)
+    let activeCardFilter = 'All';
+    let simActiveAppId = null;
+    let simTimerInterval = null;
+    let simPaused = false;
+    let lockContext = { appId: null, reason: 'limit' }; // 'limit' | 'schedule'
+    let quizState = { pool: [], currentCard: null, correctCount: 0, lockedInput: false };
+    let toastTimeout = null;
+
+    /* =========================================================================
+       3. PERSISTENCE & HELPERS
+       ========================================================================= */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultState(), ...parsed };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        // Keep today's bar synced with monitored usage
+        state.weeklyMinutes[6] = getTotalMonitoredMinutes();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota errors gracefully
+      }
+    }
+
+    function t() {
+      return I18N[state.lang];
+    }
+
+    function getEffectiveLimit() {
+      return state.dailyLimit + state.bonusMinutes;
+    }
+
+    function getTotalMonitoredMinutes() {
+      return state.apps
+        .filter(a => a.monitored)
+        .reduce((sum, a) => sum + a.minutes, 0);
+    }
+
+    function getNextStudyTaskText() {
+      const enabled = state.schedule.filter(s => s.enabled);
+      if (!enabled.length) return t().home.noStudyScheduled;
+      const first = enabled[0];
+      const subj = first.subject_custom || (state.lang === 'ar' ? first.subject_ar : first.subject_en);
+      return `${subj} (${first.start} - ${first.end})`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const content = document.getElementById('toast-content');
+      content.textContent = msg;
+      box.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2600);
+    }
+
+    /* =========================================================================
+       4. APP INITIALIZATION & LANGUAGE SWITCHING
+       ========================================================================= */
+    function applyDirectionAndLanguage() {
+      const html = document.documentElement;
+      html.lang = state.lang;
+      html.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+
+      document.getElementById('header-title').textContent = t().appName;
+      document.getElementById('header-subtitle').textContent = t().appSubtitle;
+      document.getElementById('lang-toggle-label').textContent = t().langBtn;
+
+      updateHeaderModeBadge();
+      renderNav();
+      renderCurrentTab();
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      saveState();
+      applyDirectionAndLanguage();
+    }
+
+    function updateHeaderModeBadge() {
+      const badge = document.getElementById('header-mode-badge');
+      const total = getTotalMonitoredMinutes();
+      const effLimit = getEffectiveLimit();
+
+      if (state.strictMode) {
+        badge.className = 'flex items-center gap-1 px-2 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-[10px] font-bold text-rose-300';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>${state.lang === 'ar' ? 'صارم' : 'STRICT'}`;
+      } else if (state.simulateStudyTime) {
+        badge.className = 'flex items-center gap-1 px-2 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-[10px] font-bold text-indigo-300';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>${state.lang === 'ar' ? 'مذاكرة' : 'STUDY'}`;
+      } else if (total >= effLimit) {
+        badge.className = 'flex items-center gap-1 px-2 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-[10px] font-bold text-rose-300';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>${state.lang === 'ar' ? 'محظور' : 'LOCKED'}`;
+      } else {
+        badge.className = 'hidden';
+      }
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      renderNav();
+      renderCurrentTab();
+      document.getElementById('main-content').scrollTop = 0;
+    }
+
+    function renderNav() {
+      const navEl = document.querySelector('nav');
+      const tabs = [
+        {
+          id: 'home',
+          label: t().nav.home,
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`
+        },
+        {
+          id: 'flashcards',
+          label: t().nav.flashcards,
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/><path d="M9 10h6"/><path d="M9 14h4"/></svg>`
+        },
+        {
+          id: 'schedule',
+          label: t().nav.schedule,
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`
+        },
+        {
+          id: 'impact',
+          label: t().nav.impact,
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg>`
+        },
+        {
+          id: 'settings',
+          label: t().nav.settings,
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
+        }
+      ];
+
+      navEl.innerHTML = tabs.map(tab => {
+        const active = state.activeTab === tab.id;
+        return `
+          <button onclick="switchTab('${tab.id}')" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition ${active ? 'bg-indigo-500/15 text-indigo-400' : 'text-slate-400 hover:text-slate-200'}">
+            <div class="${active ? 'scale-105' : ''} transition-transform">${tab.icon}</div>
+            <span class="text-[10px] mt-1 font-bold truncate max-w-full">${tab.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById('main-content');
+      if (state.activeTab === 'home') renderHomeTab(container);
+      else if (state.activeTab === 'flashcards') renderFlashcardsTab(container);
+      else if (state.activeTab === 'schedule') renderScheduleTab(container);
+      else if (state.activeTab === 'impact') renderImpactTab(container);
+      else if (state.activeTab === 'settings') renderSettingsTab(container);
+    }
+
+    /* =========================================================================
+       5. TAB 1: HOME (TRACKER RING, STATUS PILL & MONITORED APPS SIMULATOR)
+       ========================================================================= */
+    function renderHomeTab(container) {
+      const total = getTotalMonitoredMinutes();
+      const effLimit = getEffectiveLimit();
+      const pct = Math.min(100, Math.round((total / effLimit) * 100));
+      const remaining = Math.max(0, effLimit - total);
+
+      // SVG ring geometry
+      const radius = 78;
+      const circumference = 2 * Math.PI * radius;
+      const dashOffset = circumference - (pct / 100) * circumference;
+
+      // Dynamic ring color based on usage threshold
+      let strokeColor = '#6366F1'; // Indigo
+      let pctBadgeClass = 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+      if (pct >= 100) {
+        strokeColor = '#F43F5E'; // Rose
+        pctBadgeClass = 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+      } else if (pct >= 75) {
+        strokeColor = '#F59E0B'; // Amber
+        pctBadgeClass = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      } else if (pct <= 40) {
+        strokeColor = '#10B981'; // Emerald
+        pctBadgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      }
+
+      // Live status pill logic
+      let statusText = t().status.normal;
+      let statusStyle = 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300';
+      let dotColor = 'bg-emerald-400';
+
+      if (state.strictMode) {
+        statusText = t().status.strictActive;
+        statusStyle = 'bg-rose-500/15 border-rose-500/35 text-rose-300';
+        dotColor = 'bg-rose-400';
+      } else if (state.simulateStudyTime) {
+        statusText = t().status.scheduleActive;
+        statusStyle = 'bg-violet-500/20 border-violet-400/40 text-violet-200';
+        dotColor = 'bg-violet-400 animate-pulse';
+      } else if (total >= effLimit) {
+        statusText = t().status.limitReached;
+        statusStyle = 'bg-rose-500/15 border-rose-500/35 text-rose-300';
+        dotColor = 'bg-rose-400';
+      }
+
+      const appIcons = {
+        tiktok: 'TT',
+        instagram: 'IG',
+        youtube: 'YT',
+        facebook: 'FB',
+        snapchat: 'SC'
+      };
+
+      container.innerHTML = `
+        <!-- Live Status Pill -->
+        <div class="flex items-center justify-center">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold ${statusStyle}">
+            <span class="w-2 h-2 rounded-full ${dotColor}"></span>
+            <span>${statusText}</span>
+          </div>
+        </div>
+
+        <!-- Circular Screen-Time Ring Card -->
+        <div class="bg-navy-850/90 border border-slate-800 rounded-3xl p-5 flex flex-col items-center relative overflow-hidden">
+          <div class="relative w-48 h-48 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 180 180">
+              <!-- Track circle -->
+              <circle cx="90" cy="90" r="${radius}" fill="none" stroke="#1E293B" stroke-width="12" />
+              <!-- Active progress arc -->
+              <circle cx="90" cy="90" r="${radius}" fill="none" stroke="${strokeColor}" stroke-width="12"
+                stroke-linecap="round"
+                stroke-dasharray="${circumference.toFixed(2)}"
+                stroke-dashoffset="${dashOffset.toFixed(2)}"
+                style="transition: stroke-dashoffset 0.5s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.3s ease;" />
+            </svg>
+            <!-- Center Readout -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
+              <span class="text-[11px] font-semibold text-slate-400">${t().home.usedToday}</span>
+              <div class="flex items-baseline gap-1 mt-0.5 tabular-nums">
+                <span class="text-4xl font-extrabold text-white">${total}</span>
+                <span class="text-sm font-bold text-slate-400">/ ${effLimit}</span>
+              </div>
+              <span class="text-[11px] font-bold text-slate-400">${t().home.minUnit}</span>
+              <span class="mt-2 px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold ${pctBadgeClass}">
+                ${remaining > 0 ? `${remaining} ${t().home.minUnit} ${t().home.remaining}` : t().home.limitDone}
+              </span>
+            </div>
+          </div>
+
+          ${state.bonusMinutes > 0 ? `
+            <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-bold text-emerald-300">
+              <span>+${state.bonusMinutes} ${t().home.minUnit} ${t().home.bonusTag}</span>
+            </div>
+          ` : ''}
+
+          <!-- Next Scheduled Study Task Strip -->
+          <div class="w-full mt-4 pt-3.5 border-t border-slate-800/90 flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-400 font-medium shrink-0">${t().home.nextStudyLabel}</span>
+            <span class="font-bold text-indigo-300 truncate">${escapeHtml(getNextStudyTaskText())}</span>
+          </div>
+        </div>
+
+        <!-- Monitored Social Media Apps Section -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-extrabold text-white">${t().home.monitoredTitle}</h2>
+            <span class="text-[11px] font-bold text-indigo-400">${state.apps.filter(a => a.monitored).length}/${state.apps.length}</span>
+          </div>
+          <p class="text-[11px] text-slate-400 px-1 leading-relaxed">${t().home.demoHint}</p>
+
+          <div class="space-y-2.5">
+            ${state.apps.map(app => {
+              const isBlocked = app.monitored && (total >= effLimit || state.simulateStudyTime);
+              return `
+                <div class="bg-navy-850 border ${isBlocked ? 'border-rose-500/35' : 'border-slate-800'} rounded-2xl p-3.5 flex items-center justify-between gap-3 transition">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <!-- App Icon Badge -->
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${app.color} flex items-center justify-center text-white font-extrabold text-xs shadow-md shrink-0 relative">
+                      ${appIcons[app.id] || 'APP'}
+                      ${isBlocked ? `
+                        <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 border-2 border-navy-850 flex items-center justify-center">
+                          <svg class="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </span>
+                      ` : ''}
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold text-white truncate">${app.name}</p>
+                      <p class="text-xs font-semibold tabular-nums ${app.monitored ? 'text-slate-400' : 'text-slate-500'}">
+                        ${app.monitored ? `${app.minutes} ${t().home.minUnit}` : t().home.unmonitored}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2.5 shrink-0">
+                    <!-- Simulate Open Button -->
+                    <button onclick="openSimulatedApp('${app.id}')" class="px-3 py-2 rounded-xl text-xs font-extrabold transition active:scale-95 ${
+                      isBlocked
+                        ? 'bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300'
+                        : 'bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300'
+                    }">
+                      ${t().home.simulateBtn}
+                    </button>
+
+                    <!-- Monitor Toggle Switch -->
+                    <button onclick="toggleAppMonitor('${app.id}')" aria-label="Toggle ${app.name}" class="w-11 h-6 rounded-full p-0.5 transition-colors ${app.monitored ? 'bg-indigo-500' : 'bg-slate-700'}">
+                      <div class="w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform ${
+                        app.monitored
+                          ? (state.lang === 'ar' ? '-translate-x-5' : 'translate-x-5')
+                          : 'translate-x-0'
+                      }"></div>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleAppMonitor(appId) {
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+      app.monitored = !app.monitored;
+      saveState();
+      updateHeaderModeBadge();
+      renderCurrentTab();
+    }
+
+    /* =========================================================================
+       6. LIVE APP SIMULATOR, 75% SMART ALERT & SMART LOCK OVERLAY
+       ========================================================================= */
+    function check75PercentAlert() {
+      const total = getTotalMonitoredMinutes();
+      const effLimit = getEffectiveLimit();
+      const threshold = Math.floor(effLimit * 0.75);
+
+      if (total >= threshold && total < effLimit && !state.alert75Shown) {
+        state.alert75Shown = true;
+        saveState();
+        const remaining = effLimit - total;
+        document.getElementById('alert-banner-title').textContent = t().alert75.title;
+        document.getElementById('alert-banner-body').textContent =
+          `${t().alert75.bodyPrefix} ${remaining} ${t().alert75.bodyMid} ${getNextStudyTaskText()}`;
+        document.getElementById('smart-alert-banner').classList.remove('hidden');
+      }
+    }
+
+    function dismissAlertBanner() {
+      document.getElementById('smart-alert-banner').classList.add('hidden');
+    }
+
+    function openSimulatedApp(appId) {
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+
+      const total = getTotalMonitoredMinutes();
+      const effLimit = getEffectiveLimit();
+
+      // If app is monitored and either Study Schedule is active OR daily limit reached -> Lock immediately!
+      if (app.monitored) {
+        if (state.simulateStudyTime) {
+          triggerLockOverlay(appId, 'schedule');
+          return;
+        }
+        if (total >= effLimit) {
+          triggerLockOverlay(appId, 'limit');
+          return;
+        }
+      }
+
+      // Open Simulated Feed Modal
+      simActiveAppId = appId;
+      simPaused = false;
+
+      const modal = document.getElementById('sim-app-modal');
+      const iconEl = document.getElementById('sim-app-icon');
+      iconEl.className = `w-8 h-8 rounded-xl bg-gradient-to-br ${app.color} flex items-center justify-center text-white font-extrabold text-xs`;
+      iconEl.textContent = app.name.slice(0, 2).toUpperCase();
+
+      document.getElementById('sim-app-name').textContent = app.name;
+      document.getElementById('sim-live-text').textContent = t().sim.live;
+      document.getElementById('sim-speed-note').textContent = t().sim.speedNote;
+      document.getElementById('sim-exit-btn').textContent = t().sim.exit;
+      document.getElementById('sim-usage-label').textContent = t().sim.usageLabel;
+      document.getElementById('sim-feed-caption').textContent = t().sim.feedCaption;
+      document.getElementById('sim-feed-subcaption').textContent = t().sim.feedSub;
+      document.getElementById('sim-controls-hint').textContent = t().sim.controlsHint;
+      document.getElementById('sim-pause-btn').textContent = t().sim.pause;
+
+      updateSimulatorUI();
+      modal.classList.remove('hidden');
+
+      // Start live ticker: 1 real second = 1 simulated minute
+      stopSimTimer();
+      simTimerInterval = setInterval(() => {
+        if (!simPaused && simActiveAppId) {
+          addSimulatedMinutes(1);
+        }
+      }, 1000);
+    }
+
+    function stopSimTimer() {
+      if (simTimerInterval) {
+        clearInterval(simTimerInterval);
+        simTimerInterval = null;
+      }
+    }
+
+    function toggleSimPause() {
+      simPaused = !simPaused;
+      document.getElementById('sim-pause-btn').textContent = simPaused ? t().sim.resume : t().sim.pause;
+    }
+
+    function addSimulatedMinutes(delta) {
+      if (!simActiveAppId) return;
+      const app = state.apps.find(a => a.id === simActiveAppId);
+      if (!app) return;
+
+      const effLimit = getEffectiveLimit();
+      if (app.monitored) {
+        const currentTotal = getTotalMonitoredMinutes();
+        const cappedDelta = Math.min(delta, Math.max(0, effLimit - currentTotal));
+        app.minutes += cappedDelta > 0 ? cappedDelta : delta;
+      } else {
+        app.minutes += delta;
+      }
+
+      saveState();
+      updateSimulatorUI();
+      updateHeaderModeBadge();
+      if (state.activeTab === 'home') renderCurrentTab();
+
+      if (app.monitored) {
+        const newTotal = getTotalMonitoredMinutes();
+        if (newTotal >= effLimit) {
+          stopSimTimer();
+          dismissAlertBanner();
+          triggerLockOverlay(app.id, 'limit');
+          return;
+        }
+        check75PercentAlert();
+      }
+    }
+
+    function updateSimulatorUI() {
+      const total = getTotalMonitoredMinutes();
+      const effLimit = getEffectiveLimit();
+      const pct = Math.min(100, Math.round((total / effLimit) * 100));
+
+      document.getElementById('sim-usage-counter').textContent = `${total} / ${effLimit} ${t().home.minUnit}`;
+      const bar = document.getElementById('sim-progress-bar');
+      bar.style.width = `${pct}%`;
+      if (pct >= 100) bar.className = 'h-full rounded-full bg-rose-500 transition-all duration-300';
+      else if (pct >= 75) bar.className = 'h-full rounded-full bg-amber-400 transition-all duration-300';
+      else bar.className = 'h-full rounded-full bg-indigo-500 transition-all duration-300';
+    }
+
+    function closeSimulatedApp() {
+      stopSimTimer();
+      simActiveAppId = null;
+      document.getElementById('sim-app-modal').classList.add('hidden');
+      renderCurrentTab();
+    }
+
+    /* =========================================================================
+       7. SMART LOCK OVERLAY & STUDY-TO-UNLOCK 3-QUESTION QUIZ
+       ========================================================================= */
+    function triggerLockOverlay(appId, reason) {
+      stopSimTimer();
+      lockContext = { appId, reason };
+      const app = state.apps.find(a => a.id === appId);
+
+      document.getElementById('lock-badge-text').textContent = t().lock.badge;
+      document.getElementById('lock-title').textContent = reason === 'schedule' ? t().lock.titleSchedule : t().lock.titleLimit;
+      document.getElementById('lock-reason').textContent = reason === 'schedule' ? t().lock.reasonSchedule : t().lock.reasonLimit;
+      document.getElementById('lock-app-label').textContent = t().lock.appLabel;
+      document.getElementById('lock-app-name').textContent = app ? app.name : 'Social App';
+      document.getElementById('lock-subject-label').textContent = t().lock.subjectLabel;
+      document.getElementById('lock-subject-name').textContent = getNextStudyTaskText();
+      document.getElementById('lock-back-study-btn').textContent = t().lock.backToStudy;
+
+      const unlockContainer = document.getElementById('lock-unlock-container');
+      if (state.strictMode) {
+        unlockContainer.innerHTML = `
+          <div class="w-full p-3.5 rounded-2xl bg-rose-950/60 border border-rose-500/35 text-start flex items-start gap-3 opacity-95">
+            <div class="w-9 h-9 rounded-xl bg-rose-500/20 flex items-center justify-center shrink-0 text-rose-400">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-rose-300">${t().lock.strictLockedTitle}</p>
+              <p class="text-[11px] text-rose-200/80 mt-0.5 leading-relaxed">${t().lock.strictLockedDesc}</p>
+            </div>
+          </div>
+        `;
+      } else {
+        unlockContainer.innerHTML = `
+          <button onclick="startStudyToUnlockQuiz()" class="w-full py-3.5 px-4 rounded-2xl bg-indigo-600/25 hover:bg-indigo-600/35 border border-indigo-400/50 text-indigo-200 font-extrabold text-xs sm:text-sm transition active:scale-[0.98] flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-indigo-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            <span>${t().lock.unlockBtn}</span>
+          </button>
+        `;
+      }
+
+      document.getElementById('lock-overlay').classList.remove('hidden');
+    }
+
+    function closeLockOverlay() {
+      document.getElementById('lock-overlay').classList.add('hidden');
+      closeSimulatedApp();
+    }
+
+    function startStudyToUnlockQuiz() {
+      const sourceCards = state.flashcards.length > 0 ? [...state.flashcards] : getDefaultFlashcards();
+      // Fisher-Yates shuffle
+      for (let i = sourceCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [sourceCards[i], sourceCards[j]] = [sourceCards[j], sourceCards[i]];
+      }
+
+      quizState = {
+        pool: sourceCards,
+        currentCard: null,
+        correctCount: 0,
+        lockedInput: false
+      };
+
+      document.getElementById('quiz-header-title').textContent = t().quiz.title;
+      document.getElementById('quiz-header-sub').textContent = t().quiz.sub;
+      document.getElementById('quiz-modal').classList.remove('hidden');
+      loadNextQuizCard();
+    }
+
+    function loadNextQuizCard() {
+      if (quizState.pool.length === 0) {
+        // Recycle cards if user missed several and exhausted pool
+        quizState.pool = state.flashcards.length > 0 ? [...state.flashcards] : getDefaultFlashcards();
+      }
+      quizState.currentCard = quizState.pool.shift();
+      quizState.lockedInput = false;
+      renderQuizQuestion();
+    }
+
+    function getCardLocalized(card) {
+      if (card.custom) {
+        return { q: card.q, options: card.options };
+      }
+      return {
+        q: state.lang === 'ar' ? card.q_ar : card.q_en,
+        options: state.lang === 'ar' ? card.options_ar : card.options_en
+      };
+    }
+
+    function renderQuizQuestion() {
+      const card = quizState.currentCard;
+      const loc = getCardLocalized(card);
+
+      document.getElementById('quiz-progress-label').textContent = `${t().quiz.progress} ${quizState.correctCount} / 3`;
+      document.getElementById('quiz-subject-pill').textContent = card.subject;
+
+      const bars = document.getElementById('quiz-progress-bars').children;
+      for (let i = 0; i < 3; i++) {
+        bars[i].className = `h-1.5 rounded-full transition-all duration-300 ${i < quizState.correctCount ? 'bg-emerald-400' : 'bg-slate-800'}`;
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const body = document.getElementById('quiz-body');
+      body.innerHTML = `
+        <div id="quiz-card-box" class="space-y-4 animate-pop-in">
+          <div class="bg-navy-850 border border-slate-700/80 rounded-3xl p-5">
+            <p class="text-base font-bold text-white leading-relaxed">${escapeHtml(loc.q)}</p>
+          </div>
+
+          <div class="space-y-2.5" id="quiz-options-list">
+            ${loc.options.map((opt, idx) => `
+              <button onclick="handleQuizAnswer(${idx})" id="quiz-opt-${idx}" class="w-full p-3.5 rounded-2xl bg-navy-850 hover:bg-navy-800 border border-slate-700/80 text-start flex items-center gap-3 transition active:scale-[0.99]">
+                <span class="w-7 h-7 rounded-xl bg-navy-900 border border-slate-700 flex items-center justify-center text-xs font-extrabold text-indigo-300 shrink-0">${letters[idx]}</span>
+                <span class="text-sm font-semibold text-slate-100">${escapeHtml(opt)}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="quiz-feedback" class="min-h-[40px] flex items-center justify-center text-xs font-bold text-center"></div>
+        </div>
+      `;
+    }
+
+    function handleQuizAnswer(selectedIdx) {
+      if (quizState.lockedInput) return;
+      quizState.lockedInput = true;
+
+      const card = quizState.currentCard;
+      const isCorrect = selectedIdx === card.correctIndex;
+      const selectedBtn = document.getElementById(`quiz-opt-${selectedIdx}`);
+      const correctBtn = document.getElementById(`quiz-opt-${card.correctIndex}`);
+      const feedback = document.getElementById('quiz-feedback');
+
+      if (isCorrect) {
+        selectedBtn.className = 'w-full p-3.5 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-start flex items-center gap-3';
+        feedback.className = 'min-h-[40px] flex items-center justify-center text-xs font-extrabold text-emerald-400';
+        feedback.textContent = t().quiz.correctMsg;
+        quizState.correctCount += 1;
+
+        setTimeout(() => {
+          if (quizState.correctCount >= 3) {
+            completeStudyToUnlock();
+          } else {
+            loadNextQuizCard();
+          }
+        }, 700);
+      } else {
+        selectedBtn.className = 'w-full p-3.5 rounded-2xl bg-rose-500/20 border-2 border-rose-500 text-start flex items-center gap-3 animate-shake';
+        if (correctBtn) {
+          correctBtn.className = 'w-full p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/70 text-start flex items-center gap-3';
+        }
+        feedback.className = 'min-h-[40px] flex items-center justify-center text-xs font-bold text-rose-300 leading-relaxed';
+        feedback.textContent = t().quiz.wrongMsg;
+
+        setTimeout(() => {
+          loadNextQuizCard();
+        }, 1450);
+      }
+    }
+
+    function completeStudyToUnlock() {
+      // Grant +10 bonus minutes & record 3 solved STEM questions
+      state.bonusMinutes += 10;
+      state.questionsSolved += 3;
+      state.alert75Shown = false; // Allow 75% warning again if needed
+      if (lockContext.reason === 'schedule') {
+        // Temporarily pause simulated study time to grant the earned 10-min break
+        state.simulateStudyTime = false;
+      }
+      saveState();
+      updateHeaderModeBadge();
+
+      // Update progress bars to full
+      const bars = document.getElementById('quiz-progress-bars').children;
+      for (let i = 0; i < 3; i++) bars[i].className = 'h-1.5 rounded-full bg-emerald-400';
+      document.getElementById('quiz-progress-label').textContent = `${t().quiz.progress} 3 / 3`;
+
+      document.getElementById('quiz-body').innerHTML = `
+        <div class="text-center space-y-5 py-6 animate-pop-in">
+          <div class="w-20 h-20 mx-auto rounded-3xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400">
+            <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-xl font-extrabold text-white">${t().quiz.successTitle}</h3>
+            <p class="text-xs text-slate-300 leading-relaxed max-w-[290px] mx-auto">${t().quiz.successDesc}</p>
+          </div>
+          <button onclick="finishQuizUnlock()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition active:scale-[0.98]">
+            ${t().quiz.continueBtn}
+          </button>
+        </div>
+      `;
+    }
+
+    function finishQuizUnlock() {
+      document.getElementById('quiz-modal').classList.add('hidden');
+      document.getElementById('lock-overlay').classList.add('hidden');
+      closeSimulatedApp();
+      showToast(state.lang === 'ar' ? 'تم فتح +10 دقائق إضافية بنجاح!' : '+10 bonus minutes unlocked!');
+    }
+
+    function closeQuizModal() {
+      document.getElementById('quiz-modal').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       8. TAB 2: FLASHCARDS (STEM BANK + FILTER + ADD/DELETE)
+       ========================================================================= */
+    function renderFlashcardsTab(container) {
+      const subjects = ['All', 'Physics', 'Math', 'Chemistry', 'SAT/ACT'];
+      const filtered = activeCardFilter === 'All'
+        ? state.flashcards
+        : state.flashcards.filter(c => c.subject === activeCardFilter);
+
+      const subjectColors = {
+        Physics: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+        Math: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+        Chemistry: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        'SAT/ACT': 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+      };
+
+      container.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white">${t().flashcards.title}</h2>
+            <p class="text-xs text-slate-400 mt-0.5">${t().flashcards.subtitle}</p>
+          </div>
+          <button onclick="openAddCardModal()" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-lg shadow-indigo-600/25 transition active:scale-95">
+            ${t().flashcards.addBtn}
+          </button>
+        </div>
+
+        <!-- Subject Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 app-scroll">
+          ${subjects.map(sub => {
+            const active = activeCardFilter === sub;
+            const label = sub === 'All' ? t().flashcards.allFilter : sub;
+            return `
+              <button onclick="setCardFilter('${sub}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                active
+                  ? 'bg-indigo-600 border-indigo-500 text-white'
+                  : 'bg-navy-850 border-slate-800 text-slate-400 hover:text-slate-200'
+              }">${label}</button>
+            `;
+          }).join('')}
+        </div>
+
+        <p class="text-[11px] font-bold text-slate-400 px-1">${filtered.length} ${t().flashcards.countLabel}</p>
+
+        <!-- Flashcard List -->
+        <div class="space-y-3">
+          ${filtered.length === 0 ? `
+            <div class="bg-navy-850 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">${t().flashcards.emptyMsg}</div>
+          ` : filtered.map(card => {
+            const loc = getCardLocalized(card);
+            const tagClass = subjectColors[card.subject] || 'bg-slate-700 text-slate-200 border-slate-600';
+            return `
+              <div class="bg-navy-850 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold ${tagClass}">${escapeHtml(card.subject)}</span>
+                  <button onclick="deleteFlashcard('${card.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition" aria-label="Delete">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                  </button>
+                </div>
+                <p class="text-sm font-bold text-white leading-relaxed">${escapeHtml(loc.q)}</p>
+                <div class="grid grid-cols-2 gap-1.5">
+                  ${loc.options.map((opt, idx) => `
+                    <div class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border ${
+                      idx === card.correctIndex
+                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                        : 'bg-navy-900/70 border-slate-800 text-slate-400'
+                    }">
+                      ${idx === card.correctIndex ? '✓ ' : ''}${escapeHtml(opt)}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function setCardFilter(subject) {
+      activeCardFilter = subject;
+      renderCurrentTab();
+    }
+
+    function deleteFlashcard(id) {
+      state.flashcards = state.flashcards.filter(c => c.id !== id);
+      saveState();
+      renderCurrentTab();
+      showToast(t().flashcards.deletedToast);
+    }
+
+    function openAddCardModal() {
+      document.getElementById('add-card-title').textContent = t().flashcards.modalTitle;
+      document.getElementById('lbl-card-subject').textContent = t().flashcards.lblSubject;
+      document.getElementById('lbl-card-question').textContent = t().flashcards.lblQuestion;
+      document.getElementById('lbl-card-options').textContent = t().flashcards.lblOptions;
+      document.getElementById('lbl-card-correct').textContent = t().flashcards.lblCorrect;
+      document.getElementById('btn-save-card').textContent = t().flashcards.saveBtn;
+
+      for (let i = 0; i < 4; i++) {
+        const inp = document.getElementById(`inp-opt-${i}`);
+        inp.value = '';
+        inp.placeholder = `${t().flashcards.optPlaceholder} ${i + 1}`;
+      }
+      document.getElementById('inp-card-question').value = '';
+      document.getElementById('inp-card-correct').value = '0';
+      document.getElementById('add-card-modal').classList.remove('hidden');
+    }
+
+    function closeAddCardModal() {
+      document.getElementById('add-card-modal').classList.add('hidden');
+    }
+
+    function handleAddCardSubmit(e) {
+      e.preventDefault();
+      const subject = document.getElementById('inp-card-subject').value;
+      const q = document.getElementById('inp-card-question').value.trim();
+      const options = [0, 1, 2, 3].map(i => document.getElementById(`inp-opt-${i}`).value.trim());
+      const correctIndex = parseInt(document.getElementById('inp-card-correct').value, 10);
+
+      if (!q || options.some(o => !o)) return;
+
+      state.flashcards.unshift({
+        id: 'fc-' + Date.now(),
+        subject,
+        custom: true,
+        q,
+        options,
+        correctIndex
+      });
+
+      saveState();
+      closeAddCardModal();
+      renderCurrentTab();
+      showToast(t().flashcards.addedToast);
+    }
+
+    /* =========================================================================
+       9. TAB 3: SCHEDULE BLOCKER (DAILY STUDY BLOCKS + LIVE SIM TOGGLE)
+       ========================================================================= */
+    function renderScheduleTab(container) {
+      container.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white">${t().schedule.title}</h2>
+            <p class="text-xs text-slate-400 mt-0.5">${t().schedule.subtitle}</p>
+          </div>
+          <button onclick="openAddScheduleModal()" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-lg shadow-indigo-600/25 transition active:scale-95">
+            ${t().schedule.addBtn}
+          </button>
+        </div>
+
+        <!-- Prominent Simulate Active Study Time Toggle Card -->
+        <div class="rounded-3xl p-4 border transition ${
+          state.simulateStudyTime
+            ? 'bg-gradient-to-br from-indigo-900/70 to-violet-900/50 border-indigo-400/60 shadow-lg shadow-indigo-600/20'
+            : 'bg-navy-850 border-slate-800'
+        }">
+          <div class="flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${state.simulateStudyTime ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600'}"></span>
+                <h3 class="text-sm font-extrabold text-white">${t().schedule.simTitle}</h3>
+              </div>
+              <p class="text-[11px] text-slate-300/85 leading-relaxed">${t().schedule.simDesc}</p>
+            </div>
+            <button onclick="toggleSimulateStudyTime()" aria-label="Simulate Study Time" class="shrink-0 w-12 h-7 rounded-full p-1 transition-colors ${state.simulateStudyTime ? 'bg-emerald-500' : 'bg-slate-700'}">
+              <div class="w-5 h-5 rounded-full bg-white shadow transform transition-transform ${
+                state.simulateStudyTime
+                  ? (state.lang === 'ar' ? '-translate-x-5' : 'translate-x-5')
+                  : 'translate-x-0'
+              }"></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Schedule Blocks List -->
+        <div class="space-y-2.5">
+          ${state.schedule.map((block, idx) => {
+            const subj = block.subject_custom || (state.lang === 'ar' ? block.subject_ar : block.subject_en);
+            const isSimActive = state.simulateStudyTime && block.enabled && idx === state.schedule.findIndex(b => b.enabled);
+            return `
+              <div class="bg-navy-850 border ${isSimActive ? 'border-emerald-500/50' : 'border-slate-800'} rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-lg bg-navy-900 border border-slate-700 text-xs font-extrabold tabular-nums text-indigo-300">
+                      ${block.start} – ${block.end}
+                    </span>
+                    ${isSimActive
+                      ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">${t().schedule.activeNow}</span>`
+                      : `<span class="text-[10px] font-bold ${block.enabled ? 'text-slate-400' : 'text-slate-600'}">${block.enabled ? t().schedule.scheduled : t().schedule.paused}</span>`
+                    }
+                  </div>
+                  <p class="text-sm font-bold ${block.enabled ? 'text-white' : 'text-slate-500 line-through'} truncate">${escapeHtml(subj)}</p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button onclick="toggleScheduleBlock('${block.id}')" class="w-11 h-6 rounded-full p-0.5 transition-colors ${block.enabled ? 'bg-indigo-500' : 'bg-slate-700'}">
+                    <div class="w-5 h-5 rounded-full bg-white shadow transform transition-transform ${
+                      block.enabled
+                        ? (state.lang === 'ar' ? '-translate-x-5' : 'translate-x-5')
+                        : 'translate-x-0'
+                    }"></div>
+                  </button>
+                  <button onclick="deleteScheduleBlock('${block.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition" aria-label="Delete Block">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function toggleSimulateStudyTime() {
+      state.simulateStudyTime = !state.simulateStudyTime;
+      saveState();
+      updateHeaderModeBadge();
+      renderCurrentTab();
+      showToast(
+        state.simulateStudyTime
+          ? (state.lang === 'ar' ? 'تم تفعيل محاكاة وقت المذاكرة — جرّب فتح أي تطبيق الآن!' : 'Study Time active — try opening any monitored app!')
+          : (state.lang === 'ar' ? 'تم إيقاف محاكاة وقت المذاكرة' : 'Study Time simulation turned off')
+      );
+    }
+
+    function toggleScheduleBlock(id) {
+      const b = state.schedule.find(s => s.id === id);
+      if (!b) return;
+      b.enabled = !b.enabled;
+      saveState();
+      renderCurrentTab();
+    }
+
+    function deleteScheduleBlock(id) {
+      state.schedule = state.schedule.filter(s => s.id !== id);
+      saveState();
+      renderCurrentTab();
+    }
+
+    function openAddScheduleModal() {
+      document.getElementById('add-sched-title').textContent = t().schedule.modalTitle;
+      document.getElementById('lbl-sched-subject').textContent = t().schedule.lblSubject;
+      document.getElementById('inp-sched-subject').placeholder = t().schedule.subjectPlaceholder;
+      document.getElementById('inp-sched-subject').value = '';
+      document.getElementById('lbl-sched-start').textContent = t().schedule.lblStart;
+      document.getElementById('lbl-sched-end').textContent = t().schedule.lblEnd;
+      document.getElementById('btn-save-sched').textContent = t().schedule.saveBtn;
+      document.getElementById('add-schedule-modal').classList.remove('hidden');
+    }
+
+    function closeAddScheduleModal() {
+      document.getElementById('add-schedule-modal').classList.add('hidden');
+    }
+
+    function handleAddScheduleSubmit(e) {
+      e.preventDefault();
+      const subj = document.getElementById('inp-sched-subject').value.trim();
+      const start = document.getElementById('inp-sched-start').value;
+      const end = document.getElementById('inp-sched-end').value;
+      if (!subj) return;
+
+      state.schedule.push({
+        id: 'sch-' + Date.now(),
+        start,
+        end,
+        subject_custom: subj,
+        enabled: true
+      });
+      saveState();
+      closeAddScheduleModal();
+      renderCurrentTab();
+      showToast(t().schedule.addedToast);
+    }
+
+    /* =========================================================================
+       10. TAB 4: IMPACT DASHBOARD (SURVEY BASELINE VS STUDYGATE + BAR CHART)
+       ========================================================================= */
+    function renderImpactTab(container) {
+      const todayMin = getTotalMonitoredMinutes();
+      const weekData = [...state.weeklyMinutes.slice(0, 6), todayMin];
+      const avgMin = Math.round(weekData.reduce((a, b) => a + b, 0) / weekData.length);
+      const baselineMin = Math.round(state.baselineHours * 60);
+
+      const savedMinPerWeek = Math.max(0, (baselineMin - avgMin) * 7);
+      const savedHoursWeek = (savedMinPerWeek / 60).toFixed(1);
+      const reductionPct = baselineMin > 0
+        ? Math.max(0, Math.round(((baselineMin - avgMin) / baselineMin) * 100))
+        : 0;
+
+      // Chart scale max (at least 90m or dailyLimit + 25m)
+      const chartMax = Math.max(90, state.dailyLimit + 25, ...weekData);
+      const goalPercent = Math.min(100, Math.round((state.dailyLimit / chartMax) * 100));
+      const daysLabels = t().impact.days;
+
+      container.innerHTML = `
+        <div>
+          <h2 class="text-base font-extrabold text-white">${t().impact.title}</h2>
+          <p class="text-xs text-slate-400 mt-0.5">${t().impact.subtitle}</p>
+        </div>
+
+        <!-- Before vs After Visual Comparison Card -->
+        <div class="bg-navy-850 border border-slate-800 rounded-3xl p-4 space-y-3.5">
+          <!-- Baseline Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-300">${t().impact.beforeLabel}</span>
+              <span class="font-extrabold text-rose-400 tabular-nums">${state.baselineHours} ${t().impact.hoursDay} (${baselineMin}${t().home.minShort})</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-900 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-rose-600 to-rose-400" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- StudyGate Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-300">${t().impact.afterLabel}</span>
+              <span class="font-extrabold text-emerald-400 tabular-nums">${(avgMin / 60).toFixed(1)} ${t().impact.hoursDay} (${avgMin}${t().home.minShort})</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-900 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-indigo-400 transition-all duration-500" style="width: ${Math.min(100, Math.max(6, Math.round((avgMin / baselineMin) * 100)))}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 KPI Summary Cards -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-navy-850 border border-slate-800 rounded-2xl p-3.5 space-y-1">
+            <span class="text-[11px] font-semibold text-slate-400 block">${t().impact.kpiSaved}</span>
+            <p class="text-2xl font-extrabold text-emerald-400 tabular-nums">${savedHoursWeek} <span class="text-xs font-bold text-emerald-300/80">${t().impact.hoursUnit}</span></p>
+          </div>
+          <div class="bg-navy-850 border border-slate-800 rounded-2xl p-3.5 space-y-1">
+            <span class="text-[11px] font-semibold text-slate-400 block">${t().impact.kpiReduction}</span>
+            <p class="text-2xl font-extrabold text-indigo-400 tabular-nums">-${reductionPct}%</p>
+          </div>
+          <div class="bg-navy-850 border border-slate-800 rounded-2xl p-3.5 space-y-1">
+            <span class="text-[11px] font-semibold text-slate-400 block">${t().impact.kpiSolved}</span>
+            <p class="text-2xl font-extrabold text-violet-300 tabular-nums">${state.questionsSolved}</p>
+          </div>
+          <div class="bg-navy-850 border border-slate-800 rounded-2xl p-3.5 space-y-1">
+            <span class="text-[11px] font-semibold text-slate-400 block">${t().impact.kpiStreak}</span>
+            <p class="text-2xl font-extrabold text-amber-400 tabular-nums">${state.streakDays} <span class="text-xs font-bold text-amber-300/80">${t().impact.daysUnit}</span></p>
+          </div>
+        </div>
+
+        <!-- 7-Day Visual Bar Chart -->
+        <div class="bg-navy-850 border border-slate-800 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-white">${t().impact.chartTitle}</h3>
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400">
+              <span class="w-3 border-t-2 border-dashed border-emerald-400"></span>
+              ${t().impact.goalLine} (${state.dailyLimit}${t().home.minShort})
+            </span>
+          </div>
+
+          <!-- Chart Plot Area -->
+          <div class="relative h-44 pt-4 pb-1 flex items-end justify-between gap-2">
+            <!-- Dashed Daily Limit Goal Line -->
+            <div class="absolute left-0 right-0 border-t border-dashed border-emerald-400/60 pointer-events-none z-10" style="bottom: ${goalPercent}%"></div>
+
+            ${weekData.map((mins, idx) => {
+              const barPct = Math.min(100, Math.max(6, Math.round((mins / chartMax) * 100)));
+              const isToday = idx === 6;
+              const overGoal = mins > state.dailyLimit;
+              const barColor = overGoal
+                ? 'from-rose-500 to-amber-500'
+                : isToday
+                  ? 'from-indigo-500 to-emerald-400'
+                  : 'from-indigo-600/80 to-violet-500/80';
+
+              return `
+                <div class="flex-1 h-full flex flex-col items-center justify-end gap-1.5 group">
+                  <span class="text-[10px] font-extrabold tabular-nums ${isToday ? 'text-emerald-300' : 'text-slate-400'}">${mins}</span>
+                  <div class="w-full max-w-[30px] flex-1 flex items-end">
+                    <div class="w-full rounded-t-xl bg-gradient-to-t ${barColor} transition-all duration-500 ${isToday ? 'ring-2 ring-emerald-400/50' : ''}" style="height: ${barPct}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Day Labels Row -->
+          <div class="flex items-center justify-between gap-2 border-t border-slate-800 pt-2">
+            ${daysLabels.map((day, idx) => `
+              <span class="flex-1 text-center text-[10px] font-bold truncate ${idx === 6 ? 'text-emerald-400' : 'text-slate-400'}">${day}</span>
+            `).join('')}
+          </div>
+
+          <p class="text-[10px] text-slate-400 text-center pt-1">
+            ${t().impact.baselineNote} <strong class="text-rose-400">${baselineMin} ${t().home.minUnit}</strong> (${state.baselineHours} ${t().impact.hoursDay})
+          </p>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       11. TAB 5: SETTINGS (DAILY LIMIT, STRICT MODE, BASELINE, RESET DEMO)
+       ========================================================================= */
+    function renderSettingsTab(container) {
+      container.innerHTML = `
+        <div>
+          <h2 class="text-base font-extrabold text-white">${t().settings.title}</h2>
+          <p class="text-xs text-slate-400 mt-0.5">${t().settings.subtitle}</p>
+        </div>
+
+        <!-- Daily Limit Slider Card -->
+        <div class="bg-navy-850 border border-slate-800 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">${t().settings.limitTitle}</h3>
+            <span id="settings-limit-val" class="px-2.5 py-1 rounded-xl bg-indigo-500/20 text-indigo-300 text-xs font-extrabold tabular-nums">${state.dailyLimit} ${t().home.minUnit}</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">${t().settings.limitDesc}</p>
+          <input type="range" min="15" max="120" step="5" value="${state.dailyLimit}" oninput="updateDailyLimit(this.value)" class="w-full" />
+          <div class="flex justify-between text-[10px] font-bold text-slate-500 tabular-nums">
+            <span>15m</span><span>60m</span><span>120m</span>
+          </div>
+        </div>
+
+        <!-- Strict Exam Mode Card -->
+        <div class="bg-navy-850 border ${state.strictMode ? 'border-rose-500/50' : 'border-slate-800'} rounded-3xl p-4 flex items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 ${state.strictMode ? 'text-rose-400' : 'text-slate-400'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <h3 class="text-sm font-extrabold text-white">${t().settings.strictTitle}</h3>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">${t().settings.strictDesc}</p>
+          </div>
+          <button onclick="handleStrictModeToggle()" aria-label="Strict Mode" class="shrink-0 w-12 h-7 rounded-full p-1 transition-colors ${state.strictMode ? 'bg-rose-500' : 'bg-slate-700'}">
+            <div class="w-5 h-5 rounded-full bg-white shadow transform transition-transform ${
+              state.strictMode
+                ? (state.lang === 'ar' ? '-translate-x-5' : 'translate-x-5')
+                : 'translate-x-0'
+            }"></div>
+          </button>
+        </div>
+
+        <!-- Baseline Survey Hours Card -->
+        <div class="bg-navy-850 border border-slate-800 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">${t().settings.baselineTitle}</h3>
+            <span id="settings-baseline-val" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-extrabold tabular-nums">${state.baselineHours} ${t().impact.hoursDay}</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">${t().settings.baselineDesc}</p>
+          <input type="range" min="2" max="8" step="0.2" value="${state.baselineHours}" oninput="updateBaselineHours(this.value)" class="w-full" />
+          <div class="flex justify-between text-[10px] font-bold text-slate-500 tabular-nums">
+            <span>2h</span><span>5h</span><span>8h</span>
+          </div>
+        </div>
+
+        <!-- Presentation / Demo Reset Controls -->
+        <div class="bg-navy-850 border border-slate-800 rounded-3xl p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold text-slate-300 uppercase tracking-wider mb-1">${t().settings.demoTitle}</h3>
+          <button onclick="resetTodayUsage()" class="w-full py-2.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700 text-xs font-bold text-slate-200 transition active:scale-[0.98]">
+            ${t().settings.resetTodayBtn}
+          </button>
+          <button onclick="setDemoFortyMinutes()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-xs font-bold text-indigo-300 transition active:scale-[0.98]">
+            ${t().settings.loadDemoBtn}
+          </button>
+          <button onclick="resetAllDemoData()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-extrabold text-rose-300 transition active:scale-[0.98]">
+            ${t().settings.resetAllBtn}
+          </button>
+        </div>
+      `;
+    }
+
+    function updateDailyLimit(val) {
+      state.dailyLimit = parseInt(val, 10);
+      state.alert75Shown = false;
+      saveState();
+      const label = document.getElementById('settings-limit-val');
+      if (label) label.textContent = `${state.dailyLimit} ${t().home.minUnit}`;
+      updateHeaderModeBadge();
+    }
+
+    function updateBaselineHours(val) {
+      state.baselineHours = parseFloat(val);
+      saveState();
+      const label = document.getElementById('settings-baseline-val');
+      if (label) label.textContent = `${state.baselineHours} ${t().impact.hoursDay}`;
+    }
+
+    function handleStrictModeToggle() {
+      if (!state.strictMode) {
+        // Show custom confirmation modal before enabling Strict Mode
+        document.getElementById('confirm-title').textContent = t().settings.strictConfirmTitle;
+        document.getElementById('confirm-desc').textContent = t().settings.strictConfirmDesc;
+        document.getElementById('confirm-cancel-btn').textContent = t().settings.cancel;
+        const okBtn = document.getElementById('confirm-ok-btn');
+        okBtn.textContent = t().settings.confirmEnable;
+        okBtn.onclick = () => {
+          state.strictMode = true;
+          saveState();
+          closeConfirmModal();
+          updateHeaderModeBadge();
+          renderCurrentTab();
+        };
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      } else {
+        state.strictMode = false;
+        saveState();
+        updateHeaderModeBadge();
+        renderCurrentTab();
+      }
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function resetTodayUsage() {
+      state.apps.forEach(a => { a.minutes = 0; });
+      state.bonusMinutes = 0;
+      state.alert75Shown = false;
+      dismissAlertBanner();
+      saveState();
+      updateHeaderModeBadge();
+      showToast(t().settings.resetToast);
+    }
+
+    function setDemoFortyMinutes() {
+      state.apps.forEach(a => { a.minutes = 0; });
+      if (state.apps[0]) { state.apps[0].minutes = 18; state.apps[0].monitored = true; }
+      if (state.apps[1]) { state.apps[1].minutes = 14; state.apps[1].monitored = true; }
+      if (state.apps[2]) { state.apps[2].minutes = 8; state.apps[2].monitored = true; }
+      state.bonusMinutes = 0;
+      state.alert75Shown = false;
+      dismissAlertBanner();
+      saveState();
+      updateHeaderModeBadge();
+      showToast(t().settings.demo40Toast);
+    }
+
+    function resetAllDemoData() {
+      const currentLang = state.lang;
+      state = getDefaultState();
+      state.lang = currentLang;
+      state.activeTab = 'settings';
+      dismissAlertBanner();
+      saveState();
+      applyDirectionAndLanguage();
+      showToast(t().settings.resetAllToast);
+    }
+
+    /* =========================================================================
+       12. BOOTSTRAP ON LOAD
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      applyDirectionAndLanguage();
+    });
+  </script>
+</body>
+</html>
